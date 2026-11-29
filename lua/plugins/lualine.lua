@@ -1,41 +1,82 @@
 local cached_layout = ''
+local is_wayland = os.getenv('WAYLAND_DISPLAY') ~= nil
 
--- 1. Функция разбора строки от Sway
-local function parse_layout(data)
-    if not data or data == '' then return end
-    -- Ищем активную раскладку в пришедшем JSON
-    local layout = data:match('"xkb_active_layout_name"%s*:%s*"([^"]+)"')
-    if layout then
-        local new_val = layout:match('Russian') and '-- RUSSIAN --' or ''
-        if new_val ~= cached_layout then
-            cached_layout = new_val
-            vim.schedule(function()
-                require('lualine').refresh()
-            end)
-        end
+-- Общая функция обновления статуса в lualine
+local function set_layout_state(is_ru)
+    local new_val = is_ru and '-- RUSSIAN --' or ''
+    if new_val ~= cached_layout then
+        cached_layout = new_val
+        vim.schedule(function()
+            require('lualine').refresh()
+        end)
     end
 end
 
--- 2. Первичная проверка при старте Neovim (чтобы узнать раскладку сразу при запуске)
-vim.system({ 'swaymsg', '-t', 'get_inputs' }, { text = true }, function(obj)
-    if obj.code == 0 then
-        parse_layout(obj.stdout)
+local sub_proc = nil
+
+if is_wayland then
+    -- ==================== ДРАЙВЕР ДЛЯ SWAY (Wayland) ====================
+    local function parse_sway(data)
+        if not data or data == '' then return end
+        local layout = data:match('"xkb_active_layout_name"%s*:%s*"([^"]+)"')
+        if layout then
+            set_layout_state(layout:match('Russian') ~= nil)
+        end
     end
-end)
 
--- 3. Долгоживущая подписка на события ввода Sway (-m означает monitor / слушать бесконечно)
-local sub_proc = vim.system({ 'swaymsg', '-t', 'subscribe', '-m', '["input"]' }, {
-    text = true,
-    stdout = function(_, data)
-        parse_layout(data)
-    end,
-})
+    vim.system({ 'swaymsg', '-t', 'get_inputs' }, { text = true }, function(obj)
+        if obj.code == 0 then parse_sway(obj.stdout) end
+    end)
 
--- 4. Аккуратно убиваем фоновый процесс при закрытии Neovim
+    sub_proc = vim.system({ 'swaymsg', '-t', 'subscribe', '-m', '["input"]' }, {
+        text = true,
+        stdout = function(_, data) parse_sway(data) end,
+    })
+
+    vim.api.nvim_create_autocmd('InsertLeave', {
+        callback = function()
+            if cached_layout ~= '' then
+                vim.system({ 'swaymsg', 'input', 'type:keyboard', 'xkb_switch_layout', '0' })
+            end
+        end,
+    })
+else
+    -- ==================== ДРАЙВЕР ДЛЯ i3wm (X11) ====================
+    local function parse_x11(data)
+        if not data or data == '' then return end
+        -- Берем последнюю непустую строку, если пришло сразу несколько событий
+        local last_line = data:match('([^\r\n]+)[\r\n]*$')
+        if last_line then
+            set_layout_state(last_line:match('^ru') ~= nil)
+        end
+    end
+
+    -- 1. Первичная проверка при старте
+    vim.system({ 'xkb-switch' }, { text = true }, function(obj)
+        if obj.code == 0 then parse_x11(obj.stdout) end
+    end)
+
+    -- 2. Мгновенная подписка на смену раскладки в X11 (-W = wait/watch)
+    sub_proc = vim.system({ 'xkb-switch', '-W' }, {
+        text = true,
+        stdout = function(_, data) parse_x11(data) end,
+    })
+
+    -- 3. Возврат на английский при выходе в Normal mode
+    vim.api.nvim_create_autocmd('InsertLeave', {
+        callback = function()
+            if cached_layout ~= '' then
+                vim.system({ 'xkb-switch', '-s', 'us' })
+            end
+        end,
+    })
+end
+
+-- Корректно завершаем фоновый процесс при выходе из Neovim
 vim.api.nvim_create_autocmd('VimLeavePre', {
     callback = function()
         if sub_proc then
-            sub_proc:kill(15) -- SIGTERM
+            sub_proc:kill(15)
         end
     end,
 })
