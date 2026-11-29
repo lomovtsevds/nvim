@@ -3,13 +3,14 @@ local function map(m, k, v)
 end
 
 map("", "<Space>", "<Nop>")
-map("n", "q:", "<Nop>")
 map("i", "jj", "<Esc>")
+map("i", "оо", "<Esc>") -- Russian release
 map("s", "jj", "<Esc>")
+-- map("n", "q:", "<Nop>")
+-- Disable command-line window (q: / :q typo protection) regardless of typing speed
+vim.keymap.set("n", "q:", "<Nop>", { desc = "Disable command-line window" })
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
--- map("n", "<Leader>pv", vim.cmd.Ex)
--- map("n", "<Leader>e", "<cmd>Neotree toggle<CR>")
 
 -- windows - ctrl nav, fn resize
 map("n", "<C-h>", "<C-w>h")
