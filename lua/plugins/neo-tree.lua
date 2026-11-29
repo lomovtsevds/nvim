@@ -35,8 +35,8 @@ return {
 
         filesystem = {
             follow_current_file = {
-                enabled = false,
-                -- enabled = true,
+                -- enabled = false,
+                enabled = true,
             },
             -- use_libuv_file_watcher = true,
             use_libuv_file_watcher = false,
