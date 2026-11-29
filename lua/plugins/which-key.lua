@@ -4,7 +4,10 @@ return {
   opts = {
     preset = "classic", -- Варианты: "classic", "modern", "helix"
     delay = 300, -- Задержка в мс перед появлением окна подсказок
-
+    -- Do not intercept keys in terminal mode (prevents spacebar freeze in lazygit / terminal)
+    triggers = {
+      { "<auto>", mode = "nxso" },
+    },
     icons = {
       mappings = true, -- Иконки рядом с командами (требует Nerd Font)
     },
@@ -13,11 +16,11 @@ return {
     spec = {
       { "<leader>f", group = "Find" },
       { "<leader>g", group = "Git" },
-      -- { "<leader>c", group = "Code" },
+      { "<leader>c", group = "Code" },
       { "<leader>b", group = "Buffers" },
       { "<leader>w", group = "Windows" },
       -- { "<leader>s", group = "Разделение (Splits)" },
-      -- { "<leader>x", group = "Ошибки / Диагностика" },
+      { "<leader>x", group = "Diagnostic" },
     },
   },
   keys = {

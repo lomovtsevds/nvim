@@ -59,29 +59,49 @@
 -- 	},
 -- }
 return {
-  "nvim-treesitter/nvim-treesitter",
-  lazy = false,
-  build = ":TSUpdate",
-  config = function ()
-    local treesitter = require("nvim-treesitter")
-    treesitter.setup()
+    "nvim-treesitter/nvim-treesitter",
+    branch = "main",
+    build = ":TSUpdate",
+    lazy = false,
+    config = function()
+        local ts = require("nvim-treesitter")
 
-	treesitter.install = { 
-        "bash", "c", "css", "cpp", "go", "html", "java", "javascript", 
-        "json", "lua", "markdown", "markdown_inline", "python", "rust", 
-        "tsx", "typescript" },
+        local parsers = {
+            "c",
+            "cpp",
+            "python",
+            "cmake",
+            "gdscript",
+            "godot_resource",
+            "gdshader",
+            "lua",
+            "vim",
+            "vimdoc",
+            "query",
+            "markdown",
+            "markdown_inline",
+            "bash",
+            "json",
+            "yaml",
+            "toml",
+            "make",
+            "kconfig",
+            "devicetree",
+            "bitbake",
+            "asm",
+            "linkerscript",
+        }
 
-    vim.api.nvim_create_autocmd('FileType', {
-      pattern = { 
-        "bash", "c", "css", "cpp", "go", "html", "java", "javascript", 
-        "json", "lua", "markdown", "markdown_inline", "python", "rust", 
-        "tsx", "typescript" },
+        -- Install missing parsers automatically
+        ts.install(parsers)
 
-      callback = function()
-        vim.treesitter.start()
-        vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
-      end,
-    })
-  end
- }
-
+        -- Enable Treesitter highlighting and indentation for installed filetypes
+        vim.api.nvim_create_autocmd("FileType",
+            {
+                pattern = "*",
+                callback = function()
+                    pcall(vim.treesitter.start)
+                end,
+            })
+    end,
+}

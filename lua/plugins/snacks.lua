@@ -14,7 +14,15 @@ return {
       enabled = true,
       timeout = 3000,
     },
-    scroll = { enabled = true },
+    scroll = {
+      enabled = true,
+      filter = function(buf)
+        return vim.g.snacks_scroll ~= false
+          and vim.b[buf].snacks_scroll ~= false
+          and vim.bo[buf].buftype ~= "terminal"
+          and vim.bo[buf].filetype ~= "markdown"
+      end,
+    },
     words = { enabled = true },
     terminal = {
       enabled = true,
@@ -23,16 +31,18 @@ return {
         border = "rounded",
         width = 0.85,
         height = 0.80,
+        wo = {
+                    winblend = 0,
+                },
       },
     },
   },
   keys = {
     -- Toggle floating terminal (Ctrl + / works in both Normal and Terminal modes)
     {
-      -- "<c-/>",
-      "<leader>tt",
+      "<c-/>",
       function()
-        Snacks.terminal(nil, { 
+        Snacks.terminal(nil, {
               win = {
                 position = "float", -- Options: "float", "bottom", "right"
                 border = "rounded",
@@ -43,23 +53,6 @@ return {
       end,
       desc = "Toggle floating terminal",
       mode = { "n", "t" },
-    },
-    -- Alternative keybind for terminals where Ctrl+/ sends Ctrl+_
-    -- {
-    --   "<c-_>",
-    --   function()
-    --     Snacks.terminal()
-    --   end,
-    --   desc = "which_key_ignore",
-    --   mode = { "n", "t" },
-    -- },
-    -- Toggle bottom split terminal
-    {
-      "<leader>tb",
-      function()
-        Snacks.terminal(nil, { win = { position = "bottom", height = 0.3 } })
-      end,
-      desc = "Toggle bottom terminal",
     },
 
     -- Notifications & Words keys from before
@@ -76,22 +69,6 @@ return {
         Snacks.notifier.show_history()
       end,
       desc = "Notification history",
-    },
-    {
-      "]]",
-      function()
-        Snacks.words.jump(vim.v.count1)
-      end,
-      desc = "Next reference",
-      mode = { "n", "t" },
-    },
-    {
-      "[[",
-      function()
-        Snacks.words.jump(-vim.v.count1)
-      end,
-      desc = "Previous reference",
-      mode = { "n", "t" },
     },
   },
 }

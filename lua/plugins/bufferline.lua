@@ -17,8 +17,14 @@ return {
     { "<leader>bh", "<cmd>BufferLineMovePrev<cr>", desc = "Move buffer left" },
     { "<leader>bl", "<cmd>BufferLineMoveNext<cr>", desc = "Move buffer right" },
 
-    -- Close & manage buffers
-    { "<leader>bd", "<cmd>bdelete<cr>", desc = "Delete current buffer" },
+    -- Close & manage buffers without closing the window/Neovim
+    {
+      "<leader>bd",
+      function()
+        Snacks.bufdelete()
+      end,
+      desc = "Delete current buffer",
+    },
     { "<leader>bo", "<cmd>BufferLineCloseOthers<cr>", desc = "Close other buffers" },
     { "<leader>br", "<cmd>BufferLineCloseRight<cr>", desc = "Close buffers to the right" },
     { "<leader>bL", "<cmd>BufferLineCloseLeft<cr>", desc = "Close buffers to the left" },
@@ -38,8 +44,12 @@ return {
         mode = "buffers",
         themable = true,
         numbers = "none",
-        close_command = "bdelete! %d",
-        right_mouse_command = "bdelete! %d",
+        close_command = function(n)
+          Snacks.bufdelete(n)
+        end,
+        right_mouse_command = function(n)
+          Snacks.bufdelete(n)
+        end,
         left_mouse_command = "buffer %d",
         indicator = {
           style = "icon",
@@ -67,4 +77,3 @@ return {
     }
   end,
 }
-
