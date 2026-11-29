@@ -59,6 +59,9 @@ return {
                 sh = { "shfmt" },
                 bash = { "shfmt" },
                 cmake = { "cmake_format" },
+                javascript = { "prettier" },
+                typescript = { "prettier" },
+                json = { "prettier" },
             },
 
             -- Format automatically on save unless disabled globally or per-buffer
