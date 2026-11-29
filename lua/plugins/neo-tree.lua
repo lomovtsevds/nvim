@@ -58,9 +58,33 @@ return {
                     ["Y"] = "copy_selector",
                     ["F"] = "fzf_in_dir",
                     ["W"] = "fzf_grep_in_dir",
+                    -- Clear filter while keeping cursor focused on the currently selected folder/file
+                    ["<M-CR>"] = "clear_filter_and_focus",
+                    ["<C-f>"] = "clear_filter_and_focus",
                 },
             },
             commands = {
+                -- Clear active filter and jump straight to the hovered node in the full tree
+                clear_filter_and_focus = function(state)
+                    local node = state.tree:get_node()
+                    if not node then
+                        return
+                    end
+                    local target_path = node:get_id()
+
+                    -- Clear the neo-tree filter
+                    require("neo-tree.sources.filesystem.commands").clear_filter(state)
+
+                    -- Wait a tick for the full tree to re-render, then expand and focus the target path
+                    vim.defer_fn(function()
+                        require("neo-tree.ui.renderer").focus_node(state, target_path, true)
+                        -- If it's a directory, expand it so its files are immediately visible
+                        local updated_node = state.tree:get_node()
+                        if updated_node and updated_node.type == "directory" and not updated_node:is_expanded() then
+                            require("neo-tree.sources.filesystem").toggle_directory(state, updated_node)
+                        end
+                    end, 50)
+                end,
                 parent_or_close = function(state)
                     local node = state.tree:get_node()
                     if node.type == "directory" and node:is_expanded() then
