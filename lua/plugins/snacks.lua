@@ -5,7 +5,7 @@ return {
     opts = {
         explorer = { enabled = false },
         picker = { enabled = false },
-        lazygit = { enabled = false },
+        lazygit = { enabled = true },
 
         bigfile = { enabled = true },
         indent = { enabled = true },
@@ -62,6 +62,14 @@ return {
                 Snacks.notifier.hide()
             end,
             desc = "Dismiss all notifications",
+        },
+        -- Notifications & Words keys from before
+        {
+            "<leader>gg",
+            function()
+                Snacks.lazygit()
+            end,
+            desc = "Open LazyGit",
         },
         {
             "<leader>nh",
