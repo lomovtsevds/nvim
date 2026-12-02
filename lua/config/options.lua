@@ -28,7 +28,7 @@ vim.opt.spelllang = ''
 vim.opt.shortmess:append("W") -- no "written" message
 vim.opt.shortmess:append("F")
 
--- vim.opt.clipboard = "unnamedplus" --system clipboard integration
+vim.opt.clipboard = "unnamedplus" --system clipboard integration
 
 vim.opt.backup = false
 vim.opt.undofile = true   --undos are saved to file
